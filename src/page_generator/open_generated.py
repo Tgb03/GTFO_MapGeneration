@@ -7,6 +7,7 @@ import requests
 use_html_server = False
 reopen = True
 show_unmarked = True
+open_new_tabs = True
 ip = "127.0.0.1"
 port = 8000
 
@@ -16,7 +17,7 @@ id_set = set()
 
 def open_generated_svg(svg: str, unmarked, id):
     if use_html_server:
-        if id not in id_set:
+        if open_new_tabs == True and id not in id_set:
             id_set.add(id)
             webbrowser.open(f"http://{ip}:{port}/?id={id}")
         if not show_unmarked:

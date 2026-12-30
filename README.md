@@ -59,6 +59,7 @@ Optionally you can also customize the exact behaviour of this:
 | -p | port used by the server, default is 8000 |
 | -l | show text for each hack lock above the locker |
 | -u | hide the unmarked items, aka items that do not show on the map | 
+| -o | stops the app from opening a new tab when the app starts - applies only on the server setting |
 
 I really recommend using `-a` only with `-r` as `-r` allows u to just refresh the browser tab you want.
 

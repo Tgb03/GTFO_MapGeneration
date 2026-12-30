@@ -34,6 +34,7 @@ def main():
     parser.add_argument("-l", "--show-locks-text", action="store_true", default=False, help="show hack locks text so it is easier to spot")
     parser.add_argument("-d", "--dimension-shown", default=None, help="Show only a specific dimension, first is dimension 0")
     parser.add_argument("-s", "--use-server", default=False, action="store_true", help="Render stuff on a nicer looking html server")
+    parser.add_argument("-o", "--ignore-open-tabs", action="store_true", default=False, help="Stops opening a new tab for the app when running the command.")
     parser.add_argument("-p", "--port", default=8000, help="Port used by the server")
     parser.add_argument("--ip", default="127.0.0.1", help="IP used by the server")
 
@@ -43,6 +44,7 @@ def main():
     open_generated.use_html_server = args.use_server
     open_generated.reopen = args.stop_automatic_reopen
     open_generated.show_unmarked = not args.hide_unmarked
+    open_generated.open_new_tabs = not args.ignore_open_tabs
     dll_integration.show_locks_text = args.show_locks_text
     if args.use_server:
         dll_integration.automatic_render = True
