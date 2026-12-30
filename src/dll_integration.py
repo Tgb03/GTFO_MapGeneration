@@ -52,6 +52,7 @@ tracked_small_pickup_spawns = []
 tracked_big_pickup_spawns = []
 tracked_locks = {}
 tracked_locks_overflow = {}
+tracked_unmarked_items = []
 marker_set = 0
 level_name = ""
 
@@ -221,7 +222,7 @@ def do_everything():
 
             svg = add_item(svg, name, data["position"], data["rotation"], bounds)
 
-        open_generated_svg(svg, i)
+        open_generated_svg(svg, tracked_unmarked_items, i)
 
 
 # 4. Implement a Python callback function
@@ -241,6 +242,7 @@ def my_event_callback(_context, message):
             tracked_big_pickup_spawns.clear()
             tracked_locks.clear()
             tracked_locks_overflow.clear()
+            tracked_unmarked_items.clear()
             reset_keys()
             counter_containers = {}
             marker_set = 0
@@ -252,6 +254,13 @@ def my_event_callback(_context, message):
                 tracked_small_pickup_spawns.append((name, dim, zone, id))
             elif name in {"Cell", "CELL", "RetrieveBigItems", "FOG_TURBINE", "DATA_SPHERE"}:
                 tracked_big_pickup_spawns.append((name, dim, zone, id))
+            elif name in {"HSU_FindTakeSample", "PowerCellDistribution", "TerminalUplink", "TimedTerminalSequence", "CorruptedTerminalUplink", "ActivateSmallHSU"}:
+                tracked_unmarked_items.append({
+                    "name": name,
+                    "dim": dim,
+                    "zone": zone, 
+                    "id": id
+                })
             else:
                 tracked_container_spawns.append((name, dim, zone, id))
 

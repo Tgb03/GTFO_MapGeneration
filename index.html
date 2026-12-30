@@ -59,21 +59,57 @@
             #viewport {
                 transform-origin: 0 0;
             }
+
+            .top-left-info {
+                position:fixed;
+                width:max-content;
+                z-index:50;
+                top:12px;
+                left:12px;
+            }
+
+            .boxed-content {
+                width:max-content;
+                overflow:auto;
+                background:rgba(30,30,30,0.85);
+                border:1px solid #555;
+                color:#eee;
+                border-radius:6px;
+                padding:5px 10px;
+                font-size:20px;
+                backdrop-filter:blur(4px);
+                margin-bottom: 6px;
+            }
         </style>
     </head>
     <body>
         <div id="status-banner"></div>
-        <button onclick="
-          const layers = document.getElementById('svgHost').querySelectorAll('#layer-locks');
-          const on = layers[0].style.display === 'none';
-          layers.forEach(l => l.style.display = on ? '' : 'none');
-          this.style.opacity = on ? '1' : '0.4';
-        " style="position:fixed;top:12px;left:12px;z-index:50;
-          background:rgba(30,30,30,0.85);border:1px solid #555;color:#eee;
-          border-radius:6px;padding:5px 10px;font-size:24px;cursor:pointer;
-          backdrop-filter:blur(4px)">
-          Locks
-        </button>
+        <div class="top-left-info">
+            <table class="boxed-content" id="table-content">
+                <tr>
+                    <th style="padding:5px 12px;">
+                        Name
+                    </th>
+                    <th>
+                        Zone
+                    </th>
+                    <th>
+                        ID
+                    </th>
+                </tr>
+            </table>
+            <button onclick="
+              const layers = document.getElementById('svgHost').querySelectorAll('#layer-locks');
+              const on = layers[0].style.display === 'none';
+              layers.forEach(l => l.style.display = on ? '' : 'none');
+              this.style.opacity = on ? '1' : '0.4';
+            " style="z-index:50;
+              background:rgba(30,30,30,0.85);border:1px solid #555;color:#eee;
+              border-radius:6px;padding:5px 10px;font-size:24px;cursor:pointer;
+              backdrop-filter:blur(4px)">
+              Toggle Locks
+            </button>
+        </div>
         <div id="viewer">
             <div id="viewport">
                 <div id="svgHost"></div>
@@ -91,7 +127,6 @@
             /* ---------- GET ID FROM URL ---------- */
             const params = new URLSearchParams(window.location.search);
             const id = params.get("id") || 0;
-            const evtSource = new EventSource("/events");
             const ws = new WebSocket(wsUrl);
 
             /* ---------- STATE ---------- */
@@ -105,6 +140,7 @@
             const viewer = document.getElementById("viewer");
             const viewport = document.getElementById("viewport");
             const svgHost = document.getElementById("svgHost");
+            const table = document.getElementById("table-content");
 
             function applyTransform() {
                 viewport.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
@@ -172,14 +208,39 @@
                 statusBanner.textContent = "";
             }
 
+            function clearTable() {
+                table.style.display = "none";
+                while (table.rows.length > 1) {
+                    console.log(table.rows.length);
+                    table.deleteRow(1);
+                }
+            }
+
             function applyFrame(data, ignore_id) {
+                clearTable();
+              
                 if (data.error) {
                     showError(data.error);
-                } else if (data.svg) {
+                    return
+                } 
+
+                if (data.svg) {
                     clearError();
-                    console.log(data.id)
+                    console.log(data.id);
                     if (ignore_id || data.id == id)
                       svgHost.innerHTML = data.svg;
+                }
+
+                if (data.unmarked) {
+                    for (const item of data.unmarked) {
+                        if (item.dim == id) {
+                            const row = table.insertRow();
+                            table.style.display = "";
+                            row.insertCell().textContent = item.name;
+                            row.insertCell().textContent = item.zone;
+                            row.insertCell().textContent = item.id;
+                        }
+                    }
                 }
             }
 
