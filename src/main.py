@@ -1,6 +1,6 @@
 import argparse
-from time import sleep
 from multiprocessing import Process
+from time import sleep
 
 import keyboard
 import uvicorn

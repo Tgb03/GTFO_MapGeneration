@@ -1,7 +1,8 @@
 import tempfile
+import time
 import webbrowser
 from pathlib import Path
-import time
+
 import requests
 
 use_html_server = False

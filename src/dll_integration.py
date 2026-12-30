@@ -14,7 +14,7 @@ from src.show_containers import add_text
 dll_relative_path = "../resources/gtfo_log_reader_core_64bit.dll"
 log_folder_path = str(
     os.path.join(
-        os.getenv("USERPROFILE"),
+        os.environ["USERPROFILE"],
         "AppData",
         "LocalLow",
         "10 Chambers Collective",
